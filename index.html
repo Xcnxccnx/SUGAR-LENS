@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sugar Lens — ส่องน้ำตาลในแก้ว</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b3001b;--dark:#1a1a1a;--cream:#fff8ec;--cream2:#f3e6cf;--gray:#666;--blue:#2563eb;--amber:#d97706;--green:#15803d}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Sarabun',sans-serif;background:var(--cream);color:var(--dark);line-height:1.55}
+header{background:var(--dark);color:#fff;padding:18px 24px;border-bottom:6px solid var(--red)}
+header h1{font-family:'Prompt',sans-serif;margin:0;font-size:30px;letter-spacing:1px}
+header h1 span{color:#ff4d5e}
+header p{margin:2px 0 0;opacity:.85}
+.ver{display:inline-block;background:var(--red);color:#fff !important;padding:1px 10px;border-radius:20px;font-size:13px;margin-left:8px;vertical-align:middle}
+main{max-width:1150px;margin:auto;padding:20px;display:grid;gap:18px;grid-template-columns:1fr 1fr}
+.card{background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.08);border-top:4px solid var(--red)}
+.full{grid-column:1/-1}
+h2{font-family:'Prompt',sans-serif;font-size:19px;margin:0 0 10px}
+label{font-weight:600;display:block;margin:10px 0 4px}
+input[type=number],input[type=text],select{width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font:inherit;background:#fff}
+input:disabled,select:disabled{background:#f3f3f3;color:#666;border-style:dashed;cursor:not-allowed}
+input[type=range]{width:100%;accent-color:var(--red)}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.mode{display:flex;gap:8px;margin:4px 0 2px}
+.mode label{flex:1;margin:0;padding:8px 10px;border:2px solid var(--cream2);border-radius:8px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:6px}
+.mode input{accent-color:var(--red);margin:0}
+.mode label:has(input:checked){border-color:var(--red);background:#fff1f2}
+.derived{font-size:14px;color:var(--blue);background:#eff6ff;border-radius:6px;padding:6px 10px;margin-top:8px}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper span{font-family:'Prompt';font-size:26px;font-weight:700;min-width:30px;text-align:center}
+button{font-family:'Prompt',sans-serif;border:none;border-radius:8px;padding:9px 14px;cursor:pointer;background:var(--red);color:#fff;font-size:15px}
+button:hover{filter:brightness(1.12)}
+button.dark{background:var(--dark)}
+button.ghost{background:var(--cream2);color:var(--dark)}
+.stepper button{width:42px;height:42px;font-size:22px;padding:0}
+.hint{font-size:13px;color:var(--gray)}
+.warn{background:#fff1f2;border-left:4px solid var(--red);padding:8px 12px;border-radius:6px;font-size:14px;display:none;margin-top:8px}
+.labwrap{display:flex;gap:16px;align-items:center}
+.labwrap svg{flex:0 0 200px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
+.res.res3{grid-template-columns:repeat(3,1fr);margin:12px 0 4px}
+.res div{background:var(--cream);border-radius:10px;padding:10px}
+.res small{display:block;color:var(--gray);font-size:13px}
+.res b{font-family:'Prompt';font-size:21px;color:var(--red)}
+.cubes{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;min-height:24px}
+.cube{width:20px;height:20px;border:2px solid #c9a86a;border-radius:4px;background:#fff;box-shadow:inset -3px -3px 0 #eadbbd}
+.cube.part{background:linear-gradient(to right,#fff var(--p),transparent var(--p));box-shadow:none;border-style:dashed}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:6px 8px;border-bottom:1px solid #eee;text-align:left}
+th{background:var(--cream2);font-family:'Prompt';font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.steps{background:#1f1f1f;color:#f5f5f5;border-radius:10px;padding:12px 14px;font-family:Consolas,monospace;font-size:14px;white-space:pre-wrap}
+.gauge{margin:14px 0;padding:10px 12px;border:1px solid #eee;border-radius:10px}
+.gauge .top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;font-weight:600}
+.gauge .pct{font-family:'Prompt';font-size:26px;font-weight:700;white-space:nowrap}
+.gauge .track{position:relative;background:#eee;border-radius:8px;height:26px;overflow:hidden;margin-top:6px}
+.gauge .fill{height:100%;border-radius:8px;transition:width .35s}
+.gauge .fill.over{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 8px,transparent 8px 16px)}
+.gauge .mid{position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed rgba(0,0,0,.2)}
+.gauge .scale{display:flex;justify-content:space-between;font-size:11px;color:#888;margin-top:2px}
+.gauge .sub{font-size:13px;color:var(--gray);margin-top:4px}
+.badge{display:inline-block;padding:1px 9px;border-radius:12px;font-size:12px;font-weight:600;margin-right:6px}
+.badge.over{background:#fde2e4;color:var(--red)}
+.badge.under{background:#e7f6ec;color:var(--green)}
+.badge.def{background:#eff6ff;color:var(--blue)}
+.badge.own{background:#fff1f2;color:var(--red)}
+.msg{background:#eff6ff;border-left:4px solid var(--blue);padding:10px 12px;border-radius:6px;margin-top:10px}
+.note{font-size:13px;color:var(--gray);margin-top:10px}
+.guide{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.guide div{flex:1;min-width:200px;background:var(--cream);border-radius:8px;padding:8px 10px;font-size:14px}
+.guide b{font-family:'Prompt';color:var(--red);margin-right:4px}
+.cmp{display:flex;gap:30px;align-items:flex-end;height:200px;padding:10px 20px;border-bottom:2px solid #333;margin:10px 0 4px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.col .v{width:70%;border-radius:8px 8px 0 0;transition:height .35s}
+.col span{font-family:'Prompt';font-weight:600}
+.cmpLbl{display:flex;gap:30px;padding:0 20px;text-align:center;font-size:13px}
+.cmpLbl div{flex:1}
+.cmpLbl b{font-family:'Prompt';font-size:16px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.quiz .opt{margin:4px 6px 4px 0}
+.fb{margin-top:6px;font-size:15px}
+footer{max-width:1150px;margin:0 auto 30px;padding:0 20px;font-size:13px;color:var(--gray)}
+@media(max-width:820px){main{grid-template-columns:1fr}.labwrap{flex-direction:column}.mode{flex-direction:column}.res.res3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>SUGAR <span>LENS</span><span class="ver">v1.3</span></h1>
+  <p>ส่องน้ำตาลในแก้ว — เครื่องดื่มเดิม ความเข้มข้นเท่าเดิม แต่น้ำตาลที่ได้รับเปลี่ยนตามปริมาณที่ดื่ม</p>
+</header>
+
+<main>
+  <!-- 1. ข้อมูลผลิตภัณฑ์ -->
+  <section class="card">
+    <h2>① ข้อมูลเครื่องดื่ม (จากฉลาก)</h2>
+    <label for="pname">ชื่อผลิตภัณฑ์</label>
+    <input type="text" id="pname" value="Coca-Cola Original Taste">
+
+    <label>ฉลากระบุปริมาณน้ำตาลแบบใด</label>
+    <div class="mode">
+      <label><input type="radio" name="mode" value="per100" checked> แบบที่ 1: ต่อ 100 mL</label>
+      <label><input type="radio" name="mode" value="perPkg"> แบบที่ 2: ต่อบรรจุภัณฑ์</label>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="conc">น้ำตาล (g/100 mL)</label>
+        <input type="number" id="conc" value="10.6" min="0" max="100" step="0.1">
+      </div>
+      <div>
+        <label for="sugarPkg">น้ำตาล (g/บรรจุภัณฑ์)</label>
+        <input type="number" id="sugarPkg" value="34.98" min="0" max="5000" step="0.1">
+      </div>
+    </div>
+    <label for="pkg">ขนาดบรรจุ (mL/บรรจุภัณฑ์)</label>
+    <input type="number" id="pkg" value="330" min="1" max="5000" step="1">
+    <div class="derived" id="derived"></div>
+    <p class="hint">แก้ค่าให้ตรงกับฉลากของผลิตภัณฑ์ </p>
+    <div class="warn" id="warnP"></div>
+
+    <h2 style="margin-top:18px">② ปรับการดื่ม</h2>
+    <label for="vol">ปริมาตรที่ดื่มต่อครั้ง: <span id="volTxt">330</span> mL</label>
+    <input type="range" id="vol" min="0" max="1000" step="10" value="330">
+    <div class="row" style="align-items:center">
+      <div><input type="number" id="volNum" min="0" max="1000" step="1" value="330"></div>
+      <div class="hint">พิมพ์ค่าเองได้ (0–1000 mL)</div>
+    </div>
+    <label>จำนวนครั้งที่ดื่มต่อวัน</label>
+    <div class="stepper">
+      <button class="ghost" id="minus">−</button>
+      <span id="times">1</span>
+      <button class="ghost" id="plus">+</button>
+      <span class="hint" style="font-size:13px;font-weight:400">(1–6 ครั้ง)</span>
+    </div>
+    <div class="btns" style="margin-top:14px">
+      <button class="dark" id="reset">คืนค่าเริ่มต้น</button>
+    </div>
+  </section>
+
+  <!-- 2. แก้วจำลอง + ผล -->
+  <section class="card">
+    <h2>③ แก้วจำลองและผลคำนวณ</h2>
+    <div class="labwrap">
+      <svg viewBox="0 0 200 260" width="200" height="260" aria-label="แก้วจำลอง">
+        <defs>
+          <clipPath id="glassClip"><polygon points="30,20 170,20 150,240 50,240"/></clipPath>
+          <clipPath id="liqClip"><rect id="liqRect" x="0" y="240" width="200" height="0"/></clipPath>
+        </defs>
+        <g clip-path="url(#glassClip)">
+          <g clip-path="url(#liqClip)">
+            <rect x="0" y="0" width="200" height="260" fill="#4a1c0f"/>
+            <g id="particles"></g>
+          </g>
+        </g>
+        <polygon points="30,20 170,20 150,240 50,240" fill="none" stroke="#333" stroke-width="3"/>
+        <g id="ticks" font-size="9" fill="#666"></g>
+      </svg>
+      <div class="res">
+        <div><small>ความเข้มข้น</small><b id="rC">10.6</b> <small>g/100 mL</small></div>
+        <div><small>น้ำตาลต่อครั้ง</small><b id="rT">0</b> <small>g</small></div>
+        <div><small>น้ำตาลต่อบรรจุภัณฑ์</small><b id="rP">0</b> <small id="rPs">g</small></div>
+        <div><small>น้ำตาลรวมต่อวัน</small><b id="rD">0</b> <small>g</small></div>
+      </div>
+    </div>
+    <p class="hint">● จุดขาว = อนุภาคน้ำตาลเชิงสัญลักษณ์ ความหนาแน่นของจุดแทนความเข้มข้น<br>
+    เต็มแก้ว = 1000 mL</p>
+    <div><b>น้ำตาลต่อวันในรูปก้อนน้ำตาลจำลอง</b> <span class="hint">(1 ก้อน = 4 g )</span></div>
+    <div class="cubes" id="cubes"></div>
+    <div class="hint" id="cubeTxt"></div>
+  </section>
+
+  <!-- 3. วิธีคำนวณ + แปลงหน่วย -->
+  <section class="card">
+    <h2>④ วิธีคำนวณ </h2>
+    <div class="steps" id="steps"></div>
+    <h2 style="margin-top:16px">การแปลงหน่วยความเข้มข้น</h2>
+    <table>
+      <tr><th>หน่วย</th><th>ค่า</th><th>วิธีแปลง</th></tr>
+      <tr><td>g/100 mL</td><td class="n" id="u1"></td><td id="u1m">จากฉลาก</td></tr>
+      <tr><td>g/mL</td><td class="n" id="u2"></td><td>÷ 100</td></tr>
+      <tr><td>g/L</td><td class="n" id="u3"></td><td>× 10 (เพราะ 1 L = 1000 mL)</td></tr>
+      <tr><td>mg/mL</td><td class="n" id="u4"></td><td>g/L มีค่าเท่ากับ mg/mL</td></tr>
+      <tr><td>mol/L*</td><td class="n" id="u5"></td><td>g/L ÷ 342.30 g/mol</td></tr>
+    </table>
+    <p class="note">* สมมติให้น้ำตาลทั้งหมดเป็นซูโครส (C₁₂H₂₂O₁₁, M = 342.30 g/mol) หากฉลากใช้น้ำตาลชนิดอื่นหรือน้ำตาลผสม ค่านี้จะเป็นเพียงค่าประมาณ</p>
+  </section>
+
+  <!-- 4. สุขภาพ -->
+  <section class="card">
+    <h2>⑤ เปรียบเทียบกับข้อมูลอ้างอิงด้านสุขภาพ (WHO)</h2>
+
+    <label>กลุ่มเป้าหมาย</label>
+    <div class="mode">
+      <label><input type="radio" name="sex" value="male"> ชาย</label>
+      <label><input type="radio" name="sex" value="female"> หญิง</label>
+      <label><input type="radio" name="sex" value="custom" checked> กำหนดเอง</label>
+    </div>
+    <div class="row">
+      <div>
+        <label for="age">ช่วงอายุ</label>
+        <select id="age">
+          <option value="13-15">13–15 ปี</option>
+          <option value="16-18" selected>16–18 ปี</option>
+        </select>
+      </div>
+      <div>
+        <label for="kcal">พลังงานอ้างอิงต่อวัน (kcal)</label>
+        <input type="number" id="kcal" value="2000" min="800" max="4000" step="50">
+      </div>
+    </div>
+    <div class="derived" id="kcalSrc"></div>
+    <p class="hint">เมื่อเลือกชายหรือหญิง ระบบจะใส่ค่าพลังงานเฉลี่ยของเพศและช่วงอายุนั้นให้ เลือก "กำหนดเอง" เพื่อพิมพ์ค่าเอง</p>
+
+    <div class="res res3" id="hsum"></div>
+    <div id="gauges"></div>
+    <div class="msg" id="hmsg"></div>
+    <p class="note">ที่มา: WHO แนะนำให้ผู้ใหญ่และเด็กบริโภคน้ำตาลอิสระ (free sugars) น้อยกว่า 10% ของพลังงานทั้งหมดต่อวัน และการลดเหลือน้อยกว่า 5% อาจมีประโยชน์เพิ่มเติม
+    เกณฑ์นี้รวมน้ำตาลอิสระจากอาหารและเครื่องดื่มทั้งวัน การแปลงเป็นกรัมใช้ค่าน้ำตาล 1 g ≈ 4 kcal<br>
+    ค่าพลังงานเฉลี่ยตามเพศและวัยจากตารางปริมาณสารอาหารอ้างอิงที่ควรได้รับประจําวัน
+สําหรับคนไทย พ.ศ. 2563(กรมอนามัย) ความต้องการจริงของแต่ละคนขึ้นกับน้ำหนัก ส่วนสูง และกิจกรรมทางกาย<br>
+    <b>ผลนี้ใช้เพื่อการเรียนรู้ ไม่ใช่การวินิจฉัยสุขภาพรายบุคคล และไม่สามารถใช้ตัดสินว่าผลิตภัณฑ์ปลอดภัยหรืออันตรายได้</b></p>
+  </section>
+
+  <!-- 5. เปรียบเทียบ A/B -->
+  <section class="card full">
+    <h2>⑥ โหมดเปรียบเทียบสองสถานการณ์</h2>
+    <div class="guide">
+      <div><b>1</b>ตอนนี้แสดง <b style="color:var(--blue)">ค่าตัวอย่าง</b>: A ดื่ม 200 mL และ B ดื่ม 500 mL (วันละ 1 ครั้ง)</div>
+      <div><b>2</b>ปรับปริมาตรหรือจำนวนครั้งใน ② แล้วกด "บันทึกค่าปัจจุบันเป็น A" หรือ "B"</div>
+      <div><b>3</b>ดูกราฟและข้อความสรุปว่าน้ำตาลต่างกันกี่เท่า</div>
+    </div>
+    <div class="btns">
+      <button id="saveA">บันทึกค่าปัจจุบันเป็น A</button>
+      <button class="dark" id="saveB">บันทึกค่าปัจจุบันเป็น B</button>
+      <button class="ghost" id="clearAB">คืนค่าตัวอย่าง</button>
+    </div>
+    <div class="row" style="flex-wrap:wrap;margin-top:10px">
+      <div style="min-width:280px">
+        <table id="abTable"></table>
+      </div>
+      <div style="min-width:280px">
+        <div class="cmp" id="cmpChart">
+          <div class="col"><span id="aVal">–</span><div class="v" id="aBar" style="background:var(--red);height:0"></div></div>
+          <div class="col"><span id="bVal">–</span><div class="v" id="bBar" style="background:var(--dark);height:0"></div></div>
+        </div>
+        <div class="cmpLbl">
+          <div><b>A</b><br><span id="aDesc"></span></div>
+          <div><b>B</b><br><span id="bDesc"></span></div>
+        </div>
+        <div class="hint" style="text-align:center;margin-top:4px">น้ำตาลรวมต่อวัน (g)</div>
+      </div>
+    </div>
+    <div class="msg" id="abMsg"></div>
+  </section>
+
+  <!-- 6. Quiz
+  <section class="card full quiz">
+    <h2>⑦ ลองทายก่อนดูเฉลย</h2>
+    <div id="quiz"></div>
+  </section> -->
+</main>
+
+<footer>
+  <b>แหล่งอ้างอิง:</b> (1) th.openfoodfacts.org,ข้อมูลผลิตภัณฑ์จากฉลากน้ำอัดลม ตราโค้ก – Coca-Cola – 330 ml (22/12/2025)<br>
+  (2) World Health Organization, Guideline: Sugars intake for adults and children (2015)<br>
+  (3) สำนักโภชนาการ กรมอนามัย, ปริมาณสารอาหารอ้างอิงที่ควรได้รับประจำวันสำหรับคนไทย พ.ศ. 2563<br>
+  พัฒนาโดย จิรายุ จิโรจน์กุล และ พีร์วัส จองวรรณศิริ<br>
+  Sugar Lens v1.3 — สื่อการเรียนรู้เรื่องความเข้มข้นของสารละลาย
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const M_SUCROSE = 342.30;
+const MAX_V = 1000;
+
+/* ===== ค่าพลังงานเฉลี่ยตามเพศและวัย (kcal/วัน) =====
+   ตรวจสอบกับตาราง DRI คนไทย พ.ศ. 2563 ก่อนใช้งานจริง แล้วแก้ตัวเลขที่นี่ที่เดียว */
+const ENERGY_REF = {
+  male:   {'13-15': 2200, '16-18': 2370},
+  female: {'13-15': 1860, '16-18': 1890}
+};
+const SEX_TXT = {male:'ชาย', female:'หญิง', custom:'กำหนดเอง'};
+
+const DEF = {name:'Coca-Cola Original Taste', mode:'per100', conc:10.6, sugarPkg:34.98, pkg:330,
+             vol:330, times:1, kcal:2000, sex:'custom', age:'16-18'};
+const AB_DEF = {A:{V:200, n:1}, B:{V:500, n:1}};
+let nTimes = DEF.times;
+let saved = {A:null, B:null};
+let lastConc = null;
+
+const fmt = (x, d = 2) => Number(x).toLocaleString('th-TH', {minimumFractionDigits:d, maximumFractionDigits:d});
+const r2 = x => String(Math.round(x * 100) / 100);
+const val = (id, def) => { const v = parseFloat($(id).value); return isNaN(v) ? def : v; };
+const getMode = () => document.querySelector('input[name=mode]:checked').value;
+const getSex = () => document.querySelector('input[name=sex]:checked').value;
+const MODE_TXT = {per100:'ต่อ 100 mL', perPkg:'ต่อบรรจุภัณฑ์'};
+const pctTxt = p => p > 100 ? '>100%' : fmt(p, 0) + '%';
+
+function setMode(){
+  const m = getMode();
+  $('conc').disabled = (m === 'perPkg');
+  $('sugarPkg').disabled = (m === 'per100');
+}
+/* เลือกเพศ: ชาย/หญิง ใส่ค่าอัตโนมัติ, กำหนดเอง พิมพ์ค่าได้ */
+function setSex(){
+  const sx = getSex();
+  $('age').disabled = (sx === 'custom');
+  $('kcal').disabled = (sx !== 'custom');
+  if (sx !== 'custom') $('kcal').value = ENERGY_REF[sx][$('age').value];
+}
+
+function seeded(seed){ return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function drawParticles(c100){
+  const g = $('particles'); g.innerHTML = '';
+  const count = Math.min(Math.round(c100 * 15), 900);
+  const rnd = seeded(12345);
+  let html = '';
+  for (let i = 0; i < count; i++){
+    const x = 30 + rnd() * 140, y = 20 + rnd() * 220;
+    html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.3" fill="#fff" opacity=".85"/>`;
+  }
+  g.innerHTML = html;
+}
+function drawTicks(){
+  let h = '';
+  for (let v = 200; v <= 1000; v += 200){
+    const y = 240 - v / MAX_V * 220;
+    h += `<line x1="172" x2="180" y1="${y}" y2="${y}" stroke="#999"/><text x="182" y="${y+3}">${v}</text>`;
+  }
+  $('ticks').innerHTML = h;
+}
+
+function getBase(){
+  const mode = getMode(), sex = getSex(), age = $('age').value;
+  const pkg = val('pkg', 0), kcal = val('kcal', 2000);
+  let c100, sugarPkg;
+  if (mode === 'per100'){
+    c100 = val('conc', 0);
+    sugarPkg = c100 / 100 * pkg;
+  } else {
+    sugarPkg = val('sugarPkg', 0);
+    c100 = pkg > 0 ? sugarPkg / pkg * 100 : 0;
+  }
+  const group = sex === 'custom' ? 'ค่าที่กำหนดเอง' : `${SEX_TXT[sex]} ${age} ปี`;
+  return {name:$('pname').value || 'เครื่องดื่ม', mode, c100, sugarPkg, pkg, kcal, sex, age, group};
+}
+function calc(b, V, n){
+  const cgml = b.c100 / 100;
+  const perTime = cgml * V, perDay = perTime * n;
+  return {...b, V, n, cgml, cgl:b.c100 * 10, mol:(b.c100 * 10) / M_SUCROSE,
+          perTime, perDay, perPkg:b.sugarPkg, ref10:b.kcal * 0.10 / 4, ref5:b.kcal * 0.05 / 4};
+}
+function getState(){ return calc(getBase(), val('vol', 0), nTimes); }
+function scen(k){
+  return saved[k] ? {...saved[k], custom:true}
+                  : {...calc(getBase(), AB_DEF[k].V, AB_DEF[k].n), custom:false};
+}
+
+function validate(s){
+  const w = [];
+  if (s.pkg <= 0) w.push('ขนาดบรรจุต้องมากกว่า 0 mL');
+  if (s.mode === 'perPkg' && s.sugarPkg < 0) w.push('น้ำตาลต่อบรรจุภัณฑ์ต้องไม่ติดลบ');
+  if (s.c100 < 0 || s.c100 > 100) w.push(s.mode === 'perPkg'
+      ? `ความเข้มข้นที่คำนวณได้ (${fmt(s.c100)} g/100 mL) อยู่นอกช่วง 0–100 กรุณาตรวจน้ำตาลและขนาดบรรจุอีกครั้ง`
+      : 'ความเข้มข้นควรอยู่ระหว่าง 0–100 g/100 mL');
+  if (s.V < 0 || s.V > MAX_V) w.push('ปริมาตรที่ดื่มต้องอยู่ระหว่าง 0–1000 mL');
+  if (s.kcal < 800 || s.kcal > 4000) w.push('พลังงานอ้างอิงควรอยู่ในช่วง 800–4000 kcal');
+  $('warnP').style.display = w.length ? 'block' : 'none';
+  $('warnP').innerHTML = w.map(x => '⚠ ' + x).join('<br>');
+  return w.length === 0;
+}
+
+function gauge(title, perDay, ref, color){
+  const p = ref > 0 ? perDay / ref * 100 : 0;
+  const over = p > 100;
+  const c = over ? 'var(--red)' : color;
+  return `<div class="gauge">
+    <div class="top">
+      <span>${title}<br><span class="hint" style="font-weight:400">ค่าอ้างอิง = ${fmt(ref,1)} g/วัน</span></span>
+      <span class="pct" style="color:${c}">${pctTxt(p)}</span>
+    </div>
+    <div class="track">
+      <div class="fill ${over ? 'over' : ''}" style="width:${Math.min(p,100)}%;background-color:${c}"></div>
+      <div class="mid"></div>
+    </div>
+    <div class="scale"><span>0%</span><span>50%</span><span>100% (ค่าอ้างอิง)</span></div>
+    <div class="sub">${over
+      ? `<span class="badge over">เกินค่าอ้างอิง</span>ได้รับ ${fmt(perDay,1)} g มากกว่าค่าอ้างอิง ${fmt(perDay-ref,1)} g`
+      : `<span class="badge under">ยังไม่ถึงค่าอ้างอิง</span>ได้รับ ${fmt(perDay,1)} จาก ${fmt(ref,1)} g ห่างจากค่าอ้างอิง ${fmt(ref-perDay,1)} g`}</div>
+  </div>`;
+}
+
+function update(){
+  const s = getState();
+  if (!validate(s)) return;
+
+  if (s.mode === 'per100'){
+    $('sugarPkg').value = r2(s.sugarPkg);
+    $('derived').innerHTML = `แปลงเป็นน้ำตาลทั้งบรรจุภัณฑ์: ${fmt(s.c100)} g/100 mL × ${s.pkg} mL ÷ 100 = <b>${fmt(s.sugarPkg)} g</b>`;
+  } else {
+    $('conc').value = r2(s.c100);
+    $('derived').innerHTML = `แปลงเป็นความเข้มข้น: ${fmt(s.sugarPkg)} g ÷ ${s.pkg} mL × 100 = <b>${fmt(s.c100)} g/100 mL</b>`;
+  }
+
+  // แก้ว
+  const h = Math.min(s.V, MAX_V) / MAX_V * 220;
+  $('liqRect').setAttribute('y', 240 - h);
+  $('liqRect').setAttribute('height', h);
+  if (s.c100 !== lastConc){ drawParticles(s.c100); lastConc = s.c100; }
+
+  // ผลลัพธ์
+  $('volTxt').textContent = s.V;
+  $('rC').textContent = fmt(s.c100, 2);
+  $('rT').textContent = fmt(s.perTime);
+  $('rP').textContent = fmt(s.perPkg);
+  $('rPs').textContent = `g (บรรจุภัณฑ์ ${s.pkg} mL)`;
+  $('rD').textContent = fmt(s.perDay);
+
+  // ก้อนน้ำตาล
+  const cubes = s.perDay / 4, full = Math.floor(cubes), frac = cubes - full;
+  const shown = Math.min(full, 80);
+  let ch = '<div class="cube"></div>'.repeat(shown);
+  if (full <= 80 && frac > 0.01) ch += `<div class="cube part" style="--p:${(frac*100).toFixed(0)}%"></div>`;
+  $('cubes').innerHTML = ch;
+  $('cubeTxt').textContent = `≈ ${fmt(cubes,1)} ก้อน` + (full > 80 ? ' (แสดงภาพสูงสุด 80 ก้อน)' : '');
+
+  // วิธีคำนวณ
+  const pkgs = s.pkg > 0 ? s.V / s.pkg : 0;
+  const step1 = s.mode === 'per100'
+? `1) แปลงความเข้มข้น (ฉลากระบุต่อ 100 mL)
+   C = ${fmt(s.c100)} g/100 mL = ${fmt(s.c100)}/100 = ${fmt(s.cgml,4)} g/mL`
+: `1) แปลงข้อมูลฉลากเป็นความเข้มข้น (ฉลากระบุต่อบรรจุภัณฑ์)
+   ฉลาก: น้ำตาล ${fmt(s.sugarPkg)} g ในบรรจุภัณฑ์ ${s.pkg} mL
+   C = มวลน้ำตาล ÷ ปริมาตร = ${fmt(s.sugarPkg)} g ÷ ${s.pkg} mL = ${fmt(s.cgml,4)} g/mL
+     = ${fmt(s.cgml,4)} × 100 = ${fmt(s.c100)} g/100 mL`;
+  const step4 = s.mode === 'per100'
+? `4) น้ำตาลต่อบรรจุภัณฑ์  = C × ขนาดบรรจุ
+   ${fmt(s.cgml,4)} g/mL × ${s.pkg} mL = ${fmt(s.perPkg)} g`
+: `4) น้ำตาลต่อบรรจุภัณฑ์ (ตามฉลาก) = ${fmt(s.perPkg)} g`;
+  $('steps').textContent =
+`${step1}
+
+2) น้ำตาลต่อครั้ง  m = C × V
+   m = ${fmt(s.cgml,4)} g/mL × ${s.V} mL = ${fmt(s.perTime)} g
+
+3) น้ำตาลต่อวัน  m(วัน) = C × V × n
+   m(วัน) = ${fmt(s.perTime)} g × ${s.n} ครั้ง = ${fmt(s.perDay)} g
+
+${step4}
+   (ดื่มครั้งละ ${s.V} mL = ${fmt(pkgs)} บรรจุภัณฑ์)
+
+5) เทียบค่าอ้างอิง (${s.group}, ${s.kcal} kcal/วัน)
+   % = น้ำตาลต่อวัน ÷ ค่าอ้างอิง × 100
+   ค่าอ้างอิง 10% = ${s.kcal} × 0.10 ÷ 4 = ${fmt(s.ref10,1)} g → ${fmt(s.perDay)} ÷ ${fmt(s.ref10,1)} × 100 = ${pctTxt(s.perDay/s.ref10*100)}
+   ค่าอ้างอิง 5%  = ${s.kcal} × 0.05 ÷ 4 = ${fmt(s.ref5,1)} g → ${fmt(s.perDay)} ÷ ${fmt(s.ref5,1)} × 100 = ${pctTxt(s.perDay/s.ref5*100)}`;
+
+  // ตารางหน่วย
+  $('u1').textContent = fmt(s.c100, 2);
+  $('u1m').textContent = s.mode === 'per100' ? 'จากฉลาก' : 'g/บรรจุภัณฑ์ ÷ mL × 100';
+  $('u2').textContent = fmt(s.cgml, 4);
+  $('u3').textContent = fmt(s.cgl, 1);
+  $('u4').textContent = fmt(s.cgl, 1);
+  $('u5').textContent = fmt(s.mol, 3);
+
+  // สุขภาพ
+  $('kcalSrc').innerHTML = (s.sex === 'custom'
+      ? `ใช้ค่าที่กำหนดเอง <b>${s.kcal.toLocaleString()} kcal/วัน</b> (ระบุแหล่งที่มาใน Infographic)`
+      : `ใช้ค่าพลังงานเฉลี่ยของ <b>${s.group}</b> = <b>${s.kcal.toLocaleString()} kcal/วัน</b>`)
+    + `<br>→ ค่าอ้างอิง 10% = ${fmt(s.ref10,1)} g/วัน และ 5% = ${fmt(s.ref5,1)} g/วัน`;
+  const pE = s.perDay * 4 / s.kcal * 100;
+  const p10 = s.perDay / s.ref10 * 100, p5 = s.perDay / s.ref5 * 100;
+  $('hsum').innerHTML = `
+    <div><small>น้ำตาลจากเครื่องดื่มนี้</small><b>${fmt(s.perDay,1)}</b> <small>g/วัน</small></div>
+    <div><small>พลังงานจากน้ำตาลนี้</small><b>${fmt(s.perDay*4,0)}</b> <small>kcal/วัน</small></div>
+    <div><small>สัดส่วนของพลังงานอ้างอิง</small><b>${fmt(pE,1)}%</b> <small>ของ ${s.kcal.toLocaleString()} kcal</small></div>`;
+  $('gauges').innerHTML =
+    gauge('เทียบค่าอ้างอิง 10% ของพลังงาน', s.perDay, s.ref10, 'var(--amber)') +
+    gauge('เทียบค่าอ้างอิง 5% ของพลังงาน', s.perDay, s.ref5, 'var(--green)');
+  $('hmsg').innerHTML = `เมื่อใช้ค่าอ้างอิงของ <b>${s.group}</b> (${s.kcal.toLocaleString()} kcal/วัน)
+    ปริมาณน้ำตาลจาก <b>${s.name}</b> ${fmt(s.perDay,1)} g/วัน
+    คิดเป็น <b>${pctTxt(p10)}</b> ของค่าอ้างอิง 10% และ <b>${pctTxt(p5)}</b> ของค่าอ้างอิง 5%
+    <br><span class="hint">ยังไม่รวมน้ำตาลจากอาหารและเครื่องดื่มอื่นในวันเดียวกัน</span>`;
+
+  renderAB();
+  renderQuiz();
+}
+
+/* โหมดเปรียบเทียบ */
+function renderAB(){
+  const A = scen('A'), B = scen('B');
+  const tag = o => o.custom ? '<span class="badge own">บันทึกเอง</span>' : '<span class="badge def">ค่าตัวอย่าง</span>';
+  $('abTable').innerHTML = `
+    <tr><th>รายการ</th><th>A ${tag(A)}</th><th>B ${tag(B)}</th></tr>
+    <tr><td>ข้อมูลฉลาก</td><td>${MODE_TXT[A.mode]}</td><td>${MODE_TXT[B.mode]}</td></tr>
+    <tr><td>ความเข้มข้น (g/100 mL)</td><td class="n">${fmt(A.c100)}</td><td class="n">${fmt(B.c100)}</td></tr>
+    <tr><td>ปริมาตร/ครั้ง (mL)</td><td class="n">${fmt(A.V,0)}</td><td class="n">${fmt(B.V,0)}</td></tr>
+    <tr><td>ครั้ง/วัน</td><td class="n">${A.n}</td><td class="n">${B.n}</td></tr>
+    <tr><td>น้ำตาล/ครั้ง (g)</td><td class="n">${fmt(A.perTime)}</td><td class="n">${fmt(B.perTime)}</td></tr>
+    <tr><td><b>น้ำตาล/วัน (g)</b></td><td class="n"><b>${fmt(A.perDay)}</b></td><td class="n"><b>${fmt(B.perDay)}</b></td></tr>
+    <tr><td>กลุ่มเป้าหมาย</td><td>${A.group} (${A.kcal.toLocaleString()} kcal)</td><td>${B.group} (${B.kcal.toLocaleString()} kcal)</td></tr>
+    <tr><td>% ของค่าอ้างอิง 10%</td><td class="n">${pctTxt(A.perDay/A.ref10*100)}</td><td class="n">${pctTxt(B.perDay/B.ref10*100)}</td></tr>`;
+
+  const mx = Math.max(A.perDay, B.perDay) || 1;
+  $('aBar').style.height = (A.perDay / mx * 85) + '%';
+  $('bBar').style.height = (B.perDay / mx * 85) + '%';
+  $('aVal').textContent = fmt(A.perDay,1) + ' g';
+  $('bVal').textContent = fmt(B.perDay,1) + ' g';
+  $('aDesc').textContent = `${A.V} mL × ${A.n} ครั้ง`;
+  $('bDesc').textContent = `${B.V} mL × ${B.n} ครั้ง`;
+
+  let m = (!A.custom && !B.custom) ? '<b>ตัวอย่างเริ่มต้น:</b> ' : '';
+  if (A.perDay === 0) m += 'สถานการณ์ A มีน้ำตาล 0 g จึงคำนวณอัตราส่วนไม่ได้';
+  else {
+    const r = B.perDay / A.perDay;
+    m += `เมื่อเปลี่ยนจาก A (${A.V} mL × ${A.n} ครั้ง) เป็น B (${B.V} mL × ${B.n} ครั้ง)
+          น้ำตาลต่อวันเปลี่ยนจาก ${fmt(A.perDay,1)} g เป็น ${fmt(B.perDay,1)} g = <b>${fmt(r,2)} เท่า</b>`;
+  }
+  const sameC = Math.abs(A.c100 - B.c100) < 0.005;
+  m += sameC
+    ? `<br>ความเข้มข้นเท่ากัน (${fmt(A.c100)} g/100 mL) น้ำตาลที่ได้รับจึงเปลี่ยนตามปริมาตรรวมที่ดื่มเท่านั้น (V × n)`
+    : `<br>ความเข้มข้นต่างกัน (${fmt(A.c100)} และ ${fmt(B.c100)} g/100 mL) ผลต่างจึงมาจากทั้งความเข้มข้นและปริมาตร`;
+  if (A.kcal !== B.kcal) m += `<br>หมายเหตุ: A และ B ใช้ค่าพลังงานอ้างอิงต่างกัน ค่า % ของค่าอ้างอิงจึงเทียบกันตรง ๆ ไม่ได้`;
+  $('abMsg').innerHTML = m;
+}
+
+// /* คำถามทายผล */
+// let answers = {};
+// function renderQuiz(){
+//   const s = getState(), c = s.cgml;
+//   const Q = [
+//     {q:'ถ้าดื่มเครื่องดื่มเดิมเพิ่มจาก 200 mL เป็น 400 mL น้ำตาลที่ได้รับจะเป็นอย่างไร?',
+//      o:['เท่าเดิม','เพิ่มเป็น 2 เท่า','เพิ่มเป็น 4 เท่า'], a:1,
+//      e:`m = C × V เมื่อ C คงที่ m จะแปรผันตรงกับ V: ${fmt(c,4)}×200 = ${fmt(c*200)} g → ${fmt(c,4)}×400 = ${fmt(c*400)} g (2 เท่า)`},
+//     {q:'ความเข้มข้นของน้ำตาลในแก้ว 400 mL เทียบกับแก้ว 200 mL (เครื่องดื่มเดียวกัน) เป็นอย่างไร?',
+//      o:['สูงกว่า','เท่ากัน','ต่ำกว่า'], a:1,
+//      e:`ความเข้มข้น = มวลสาร ÷ ปริมาตรสารละลาย: ${fmt(c*200)}/200 = ${fmt(c*400)}/400 = ${fmt(c,4)} g/mL ทั้งมวลและปริมาตรเพิ่มขึ้นเท่ากัน จึงไม่เปลี่ยน`}
+//   ];
+//   $('quiz').innerHTML = Q.map((x, i) => `
+//     <p><b>ข้อ ${i+1}.</b> ${x.q}</p>
+//     <div>${x.o.map((t, j) => `<button class="ghost opt" onclick="answer(${i},${j})">${t}</button>`).join('')}</div>
+//     <div class="fb">${answers[i] === undefined ? '' :
+//       (answers[i] === x.a ? '✅ ถูกต้อง! ' : `❌ ยังไม่ถูก คำตอบคือ “${x.o[x.a]}” `) + x.e}</div>`).join('<hr style="border:none;border-top:1px solid #eee">');
+// }
+// function answer(i, j){ answers[i] = j; renderQuiz(); }
+
+/* Event */
+$('vol').addEventListener('input', e => { $('volNum').value = e.target.value; update(); });
+$('volNum').addEventListener('input', e => {
+  let v = parseFloat(e.target.value);
+  if (!isNaN(v)) $('vol').value = Math.min(Math.max(v, 0), MAX_V);
+  update();
+});
+$('minus').onclick = () => { if (nTimes > 1){ nTimes--; $('times').textContent = nTimes; update(); } };
+$('plus').onclick  = () => { if (nTimes < 6){ nTimes++; $('times').textContent = nTimes; update(); } };
+['conc','sugarPkg','pkg','kcal','pname'].forEach(id => $(id).addEventListener('input', update));
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => { setMode(); update(); }));
+document.querySelectorAll('input[name=sex]').forEach(r => r.addEventListener('change', () => { setSex(); update(); }));
+$('age').addEventListener('change', () => { setSex(); update(); });
+const saveTo = k => { const s = getState(); if (!validate(s)) return; saved[k] = s; renderAB(); };
+$('saveA').onclick = () => saveTo('A');
+$('saveB').onclick = () => saveTo('B');
+$('clearAB').onclick = () => { saved = {A:null, B:null}; renderAB(); };
+$('reset').onclick = () => {
+  $('pname').value = DEF.name;
+  document.querySelector(`input[name=mode][value=${DEF.mode}]`).checked = true;
+  document.querySelector(`input[name=sex][value=${DEF.sex}]`).checked = true;
+  $('age').value = DEF.age;
+  $('conc').value = DEF.conc; $('sugarPkg').value = DEF.sugarPkg; $('pkg').value = DEF.pkg;
+  $('vol').value = DEF.vol; $('volNum').value = DEF.vol; $('kcal').value = DEF.kcal;
+  nTimes = DEF.times; $('times').textContent = nTimes; answers = {};
+  saved = {A:null, B:null};
+  setMode(); setSex(); update();
+};
+
+drawTicks();
+setMode();
+setSex();
+update();
+</script>
+</body>
+</html>
